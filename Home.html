@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คุณเหมาะกับอาชีพอะไรในสาย Tech?</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Prompt', sans-serif; }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    }
+    
+    .card-glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .btn-gradient {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    }
+    
+    .option-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .option-card:hover {
+      background: rgba(102, 126, 234, 0.1);
+      border-color: rgba(102, 126, 234, 0.5);
+      transform: translateX(8px);
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+      background-size: 200% 100%;
+      animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.6); }
+    }
+    
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-icon {
+      font-size: 4rem;
+    }
+
+    .skill-tag {
+      background: rgba(102, 126, 234, 0.2);
+      border: 1px solid rgba(102, 126, 234, 0.4);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full gradient-bg text-white overflow-auto">
+  <div id="app" class="min-h-full w-full flex flex-col items-center justify-center p-4 py-8"><!-- Start Screen -->
+   <div id="start-screen" class="w-full max-w-2xl text-center fade-in">
+    <div class="float-animation mb-8">
+     <div class="text-8xl mb-4">
+      🚀
+     </div>
+    </div>
+    <h1 id="main-title" class="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">คุณเหมาะกับอาชีพอะไรในสาย Tech?</h1>
+    <p class="text-gray-300 mb-8 text-lg">ค้นพบเส้นทางอาชีพที่ใช่ และสาขาวิชาที่เหมาะกับคุณ<br><span class="text-sm text-gray-400">เทคโนโลยีสารสนเทศ • วิทยาการคอมพิวเตอร์ • วิทยาการข้อมูล</span></p><button id="start-btn" onclick="startQuiz()" class="btn-gradient px-10 py-4 rounded-full text-xl font-semibold pulse-glow"> เริ่มทำแบบทดสอบ ✨ </button>
+    <p class="mt-6 text-gray-500 text-sm">⏱️ ใช้เวลาประมาณ 3-5 นาที</p>
+   </div><!-- Quiz Screen -->
+   <div id="quiz-screen" class="w-full max-w-2xl hidden">
+    <div class="card-glass rounded-3xl p-6 md:p-8"><!-- Progress -->
+     <div class="mb-6">
+      <div class="flex justify-between text-sm text-gray-400 mb-2"><span id="question-number">คำถามที่ 1/10</span> <span id="progress-percent">0%</span>
+      </div>
+      <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+       <div id="progress-fill" class="progress-bar h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+     </div><!-- Question -->
+     <div id="question-container" class="fade-in">
+      <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 leading-relaxed"></h2>
+      <div id="options-container" class="space-y-3"></div>
+     </div>
+    </div>
+   </div><!-- Result Screen -->
+   <div id="result-screen" class="w-full max-w-2xl hidden">
+    <div class="card-glass rounded-3xl p-6 md:p-8 fade-in">
+     <div class="text-center mb-6">
+      <div id="result-icon" class="result-icon mb-4"></div>
+      <h2 class="text-2xl md:text-3xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">อาชีพที่เหมาะกับคุณคือ</h2>
+      <h1 id="career-title" class="text-3xl md:text-4xl font-bold text-white mb-4"></h1>
+     </div>
+     <div class="space-y-6"><!-- Career Description -->
+      <div class="bg-white/5 rounded-2xl p-5">
+       <h3 class="font-semibold text-purple-300 mb-2 flex items-center gap-2"><span>💼</span> รายละเอียดอาชีพ</h3>
+       <p id="career-desc" class="text-gray-300 leading-relaxed"></p>
+      </div><!-- Recommended Major -->
+      <div class="bg-white/5 rounded-2xl p-5">
+       <h3 class="font-semibold text-blue-300 mb-2 flex items-center gap-2"><span>🎓</span> สาขาวิชาที่แนะนำ</h3>
+       <p id="major-name" class="text-xl font-semibold text-white mb-2"></p>
+       <p id="major-desc" class="text-gray-300 text-sm"></p>
+      </div><!-- Skills -->
+      <div class="bg-white/5 rounded-2xl p-5">
+       <h3 class="font-semibold text-pink-300 mb-3 flex items-center gap-2"><span>🛠️</span> ทักษะที่ควรพัฒนา</h3>
+       <div id="skills-container" class="flex flex-wrap gap-2"></div>
+      </div><!-- Salary Range -->
+      <div class="bg-white/5 rounded-2xl p-5">
+       <h3 class="font-semibold text-green-300 mb-2 flex items-center gap-2"><span>💰</span> รายได้โดยประมาณ</h3>
+       <p id="salary-range" class="text-2xl font-bold text-green-400"></p>
+       <p class="text-gray-400 text-sm">*ขึ้นอยู่กับประสบการณ์และความสามารถ</p>
+      </div>
+     </div>
+     <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center"><button onclick="restartQuiz()" class="btn-gradient px-8 py-3 rounded-full font-semibold"> 🔄 ทำแบบทดสอบอีกครั้ง </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      quiz_title: 'คุณเหมาะกับอาชีพอะไรในสาย Tech?',
+      start_button_text: 'เริ่มทำแบบทดสอบ ✨'
+    };
+
+    const questions = [
+      {
+        question: "🎯 เวลาเจอปัญหายากๆ คุณชอบแก้ปัญหาแบบไหน?",
+        options: [
+          { text: "วิเคราะห์ข้อมูลอย่างละเอียด หาแพทเทิร์นและความสัมพันธ์", scores: { ds: 3, cs: 1, it: 1 } },
+          { text: "เขียนโค้ดสร้างโปรแกรมแก้ปัญหาด้วยตัวเอง", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "หาเครื่องมือหรือระบบที่เหมาะสมมาใช้งาน", scores: { ds: 1, cs: 1, it: 3 } },
+          { text: "ออกแบบกระบวนการทำงานที่มีประสิทธิภาพ", scores: { ds: 1, cs: 2, it: 2 } }
+        ]
+      },
+      {
+        question: "💻 เวลาว่างคุณชอบทำอะไรมากที่สุด?",
+        options: [
+          { text: "อ่านบทความเกี่ยวกับ AI, Machine Learning", scores: { ds: 3, cs: 2, it: 0 } },
+          { text: "ลองเขียนโค้ดโปรเจคส่วนตัว สร้างเว็บ/แอพ", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "ศึกษาเทคโนโลยีและเครื่องมือใหม่ๆ", scores: { ds: 1, cs: 1, it: 3 } },
+          { text: "เล่นเกมและวิเคราะห์กลยุทธ์", scores: { ds: 2, cs: 2, it: 1 } }
+        ]
+      },
+      {
+        question: "📊 คุณชอบทำงานกับอะไรมากกว่ากัน?",
+        options: [
+          { text: "ตัวเลข กราฟ สถิติ และการวิเคราะห์", scores: { ds: 3, cs: 1, it: 1 } },
+          { text: "โค้ด อัลกอริทึม และ Logic", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "ระบบ เครือข่าย และโครงสร้างพื้นฐาน", scores: { ds: 0, cs: 1, it: 3 } },
+          { text: "การออกแบบ UI/UX และประสบการณ์ผู้ใช้", scores: { ds: 1, cs: 2, it: 2 } }
+        ]
+      },
+      {
+        question: "🤝 สไตล์การทำงานแบบไหนที่คุณชอบ?",
+        options: [
+          { text: "ทำงานวิจัย ทดลอง และค้นหา insights ใหม่ๆ", scores: { ds: 3, cs: 1, it: 0 } },
+          { text: "สร้างสิ่งใหม่จากศูนย์ ท้าทายความสามารถ", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "ดูแลระบบให้ทำงานราบรื่น แก้ปัญหาให้ผู้ใช้", scores: { ds: 0, cs: 1, it: 3 } },
+          { text: "ทำงานเป็นทีม ประสานงานหลายฝ่าย", scores: { ds: 1, cs: 1, it: 3 } }
+        ]
+      },
+      {
+        question: "🎨 ถ้าต้องนำเสนองาน คุณชอบแบบไหน?",
+        options: [
+          { text: "Dashboard สวยๆ แสดงข้อมูลเชิงลึก", scores: { ds: 3, cs: 1, it: 1 } },
+          { text: "Demo โปรแกรม/แอพที่สร้างเอง", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "อธิบายระบบและกระบวนการทำงาน", scores: { ds: 1, cs: 1, it: 3 } },
+          { text: "แสดงผลลัพธ์และ impact ที่เกิดขึ้น", scores: { ds: 2, cs: 1, it: 2 } }
+        ]
+      },
+      {
+        question: "🧠 วิชาไหนที่คุณรู้สึกสนุกและถนัดที่สุด?",
+        options: [
+          { text: "คณิตศาสตร์ สถิติ ความน่าจะเป็น", scores: { ds: 3, cs: 2, it: 0 } },
+          { text: "ฟิสิกส์ ตรรกศาสตร์ การแก้โจทย์ปัญหา", scores: { ds: 2, cs: 3, it: 1 } },
+          { text: "เทคโนโลยี คอมพิวเตอร์เบื้องต้น", scores: { ds: 1, cs: 1, it: 3 } },
+          { text: "ธุรกิจ การจัดการ การสื่อสาร", scores: { ds: 1, cs: 0, it: 3 } }
+        ]
+      },
+      {
+        question: "🚀 อะไรที่ทำให้คุณตื่นเต้นมากที่สุด?",
+        options: [
+          { text: "ค้นพบ insight ที่ไม่มีใครเห็นมาก่อน", scores: { ds: 3, cs: 1, it: 0 } },
+          { text: "สร้างโปรแกรมที่ทำงานได้สมบูรณ์แบบ", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "แก้ปัญหาเทคนิคที่ซับซ้อนได้สำเร็จ", scores: { ds: 1, cs: 2, it: 3 } },
+          { text: "ช่วยให้ทีมทำงานได้ดีขึ้น", scores: { ds: 1, cs: 1, it: 3 } }
+        ]
+      },
+      {
+        question: "📚 คุณอยากเรียนรู้เรื่องอะไรเพิ่มเติม?",
+        options: [
+          { text: "AI, Machine Learning, Deep Learning", scores: { ds: 3, cs: 2, it: 0 } },
+          { text: "Software Architecture, Clean Code", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "Cloud Computing, DevOps, Security", scores: { ds: 1, cs: 2, it: 3 } },
+          { text: "Project Management, Agile, Scrum", scores: { ds: 1, cs: 1, it: 3 } }
+        ]
+      },
+      {
+        question: "🎯 เป้าหมายในอาชีพของคุณคืออะไร?",
+        options: [
+          { text: "เป็นผู้เชี่ยวชาญด้าน AI/Data ระดับโลก", scores: { ds: 3, cs: 1, it: 0 } },
+          { text: "สร้าง Product หรือ Startup ของตัวเอง", scores: { ds: 1, cs: 3, it: 2 } },
+          { text: "เป็นผู้นำทีม IT ในองค์กรใหญ่", scores: { ds: 1, cs: 1, it: 3 } },
+          { text: "ทำงาน Freelance อิสระ", scores: { ds: 2, cs: 2, it: 2 } }
+        ]
+      },
+      {
+        question: "⚡ สิ่งไหนที่คุณยอมรับได้ในการทำงาน?",
+        options: [
+          { text: "งานที่ต้องใช้เวลานานกว่าจะเห็นผล", scores: { ds: 3, cs: 1, it: 1 } },
+          { text: "ต้อง debug โค้ดหลายชั่วโมง", scores: { ds: 1, cs: 3, it: 1 } },
+          { text: "ต้องแก้ปัญหาเฉพาะหน้าบ่อยๆ", scores: { ds: 0, cs: 1, it: 3 } },
+          { text: "ต้องประสานงานกับหลายฝ่าย", scores: { ds: 1, cs: 1, it: 3 } }
+        ]
+      }
+    ];
+
+    const careers = {
+      ds: {
+        title: "Data Scientist / นักวิทยาศาสตร์ข้อมูล",
+        icon: "📊",
+        description: "คุณมีความสามารถในการวิเคราะห์ข้อมูลเชิงลึก ค้นหาแพทเทิร์นและ insights ที่ซ่อนอยู่ในข้อมูล คุณจะได้ใช้ Machine Learning และ AI สร้างโมเดลทำนายผล ช่วยองค์กรตัดสินใจได้อย่างชาญฉลาด",
+        major: "วิทยาการข้อมูล (Data Science)",
+        majorDesc: "เรียนรู้ทั้งคณิตศาสตร์ สถิติ การเขียนโปรแกรม และ Machine Learning เพื่อเป็นผู้เชี่ยวชาญด้านข้อมูล",
+        skills: ["Python", "R", "SQL", "Machine Learning", "Deep Learning", "Statistics", "Data Visualization", "TensorFlow/PyTorch"],
+        salary: "45,000 - 150,000+ บาท/เดือน"
+      },
+      cs: {
+        title: "Software Developer / นักพัฒนาซอฟต์แวร์",
+        icon: "💻",
+        description: "คุณมีความสามารถในการสร้างสรรค์โปรแกรมและแอพพลิเคชัน คุณชอบความท้าทายในการเขียนโค้ด แก้ปัญหาด้วย Logic และสร้างสิ่งใหม่ๆ ที่มีผลกระทบต่อผู้คนมากมาย",
+        major: "วิทยาการคอมพิวเตอร์ (Computer Science)",
+        majorDesc: "เรียนรู้พื้นฐานการเขียนโปรแกรม อัลกอริทึม โครงสร้างข้อมูล และการพัฒนาซอฟต์แวร์อย่างเป็นระบบ",
+        skills: ["JavaScript", "Python", "Java", "React/Vue", "Node.js", "Git", "Data Structures", "System Design"],
+        salary: "35,000 - 120,000+ บาท/เดือน"
+      },
+      it: {
+        title: "IT Specialist / ผู้เชี่ยวชาญด้าน IT",
+        icon: "🔧",
+        description: "คุณมีความสามารถในการจัดการระบบและโครงสร้างพื้นฐานด้าน IT คุณชอบแก้ปัญหาเทคนิค ดูแลระบบให้ทำงานราบรื่น และประสานงานกับทีมต่างๆ ได้อย่างมีประสิทธิภาพ",
+        major: "เทคโนโลยีสารสนเทศ (Information Technology)",
+        majorDesc: "เรียนรู้การจัดการระบบสารสนเทศ เครือข่าย ความปลอดภัย และการประยุกต์ใช้เทคโนโลยีในองค์กร",
+        skills: ["Network", "Cloud (AWS/Azure)", "Linux", "Security", "Database Admin", "DevOps", "IT Service Management", "Project Management"],
+        salary: "30,000 - 100,000+ บาท/เดือน"
+      }
+    };
+
+    let currentQuestion = 0;
+    let scores = { ds: 0, cs: 0, it: 0 };
+
+    function startQuiz() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      currentQuestion = 0;
+      scores = { ds: 0, cs: 0, it: 0 };
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      const container = document.getElementById('question-container');
+      
+      container.classList.remove('fade-in');
+      void container.offsetWidth;
+      container.classList.add('fade-in');
+      
+      document.getElementById('question-text').textContent = q.question;
+      document.getElementById('question-number').textContent = `คำถามที่ ${currentQuestion + 1}/${questions.length}`;
+      
+      const progress = ((currentQuestion) / questions.length) * 100;
+      document.getElementById('progress-fill').style.width = `${progress}%`;
+      document.getElementById('progress-percent').textContent = `${Math.round(progress)}%`;
+      
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-card w-full text-left p-4 rounded-xl cursor-pointer';
+        btn.innerHTML = `
+          <span class="text-purple-300 font-semibold mr-2">${String.fromCharCode(65 + index)}.</span>
+          ${option.text}
+        `;
+        btn.onclick = () => selectOption(option.scores);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectOption(optionScores) {
+      scores.ds += optionScores.ds;
+      scores.cs += optionScores.cs;
+      scores.it += optionScores.it;
+      
+      currentQuestion++;
+      
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      
+      let topCareer = 'it';
+      if (scores.ds >= scores.cs && scores.ds >= scores.it) topCareer = 'ds';
+      else if (scores.cs >= scores.ds && scores.cs >= scores.it) topCareer = 'cs';
+      
+      const career = careers[topCareer];
+      
+      document.getElementById('result-icon').textContent = career.icon;
+      document.getElementById('career-title').textContent = career.title;
+      document.getElementById('career-desc').textContent = career.description;
+      document.getElementById('major-name').textContent = career.major;
+      document.getElementById('major-desc').textContent = career.majorDesc;
+      document.getElementById('salary-range').textContent = career.salary;
+      
+      const skillsContainer = document.getElementById('skills-container');
+      skillsContainer.innerHTML = '';
+      career.skills.forEach(skill => {
+        const tag = document.createElement('span');
+        tag.className = 'skill-tag px-3 py-1 rounded-full text-sm text-purple-200';
+        tag.textContent = skill;
+        skillsContainer.appendChild(tag);
+      });
+    }
+
+    function restartQuiz() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      currentQuestion = 0;
+      scores = { ds: 0, cs: 0, it: 0 };
+    }
+
+    async function onConfigChange(config) {
+      const title = config.quiz_title || defaultConfig.quiz_title;
+      const btnText = config.start_button_text || defaultConfig.start_button_text;
+      
+      document.getElementById('main-title').textContent = title;
+      document.getElementById('start-btn').textContent = btnText;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['quiz_title', config.quiz_title || defaultConfig.quiz_title],
+        ['start_button_text', config.start_button_text || defaultConfig.start_button_text]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cda8c1b61d7d016',t:'MTc3MTA1MDk0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
